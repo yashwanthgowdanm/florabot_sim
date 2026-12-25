@@ -36,6 +36,7 @@ There is no build step and no server. `index.html` also works by double-clicking
 | `docs/BUILD.md` | Assembly, wiring, calibration, first drive |
 | `docs/PAPER_REVIEW.md` | What was checked in the paper, what to correct, what changed |
 | `tests/` | `npm test`, and `npm run experiments` for the comparison table |
+| `original/` | Where it started: the thesis paper (`Florabot.pdf`) and the MATLAB simulation. Run `plant_bot_with_emotions.m` in MATLAB and pick a plant |
 | `tools/` | `make_map.js` copies a simulated room into the firmware; `film.py` makes the video |
 
 ## Tests
@@ -54,5 +55,5 @@ Numbers marked as design defaults (light needs, power use, the extra species) ar
 
 ## Credits
 
-FloraBot concept, original paper and MATLAB simulation: Yashwanth Gowda, Master of Applied Engineering thesis project. The [original version](https://github.com/yashwanthgowdanm/florabot_sim/tree/d9f92def0d71121616ed8e0c67c873664008463d) is in this repository's history. 3D drawing uses [three.js](https://threejs.org) (MIT, see `vendor/three.LICENSE`).
+FloraBot concept, original paper and MATLAB simulation: Yashwanth Gowda, Master of Applied Engineering thesis project. The [original version](https://github.com/yashwanthgowdanm/florabot_sim/tree/d9f92def0d71121616ed8e0c67c873664008463d) with its charts and videos is in this repository's history. 3D drawing uses [three.js](https://threejs.org) (MIT, see `vendor/three.LICENSE`).
 No licence is set for the project itself yet. Add a `LICENSE` file if you want others to reuse it.
