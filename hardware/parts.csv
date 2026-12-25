@@ -1,0 +1,23 @@
+Part,Qty,Notes
+ESP32-S3-DevKitC-1,1,Any version with the same pin names
+Gear motor with quadrature encoder (6 V type; about 130 to 200 rpm),2,"JGA25-370 style, 34:1. Set COUNTS_PER_REV for yours"
+65 mm rubber wheel and hub,2,
+Ball caster 15 to 20 mm,2,"One front, one rear"
+TB6612FNG motor driver,1,
+HuskyLens (SEN0305),1,Reads AprilTags; replaces the paper's Pixy2
+VL53L5CX distance sensor breakout,1,"Faces forward, 6 to 10 cm above the floor"
+SSD1306 OLED 128 x 64 I2C,1,The face
+Capacitive soil moisture probe v1.2 or similar,1,Seal the electronics edge with varnish
+BH1750 light sensor,1,At leaf height
+INA219 breakout,1,Battery voltage; address 0x40
+TCRT5000 reflective sensor with digital output,2,"Face down, front left and front right"
+18650 cells 3000 mAh or more; protected; matched,2,From a known supplier
+2S battery management board with balancing,1,10 A or more
+2S CC/CV charger 8.4 V 2 A,1,Inside the dock
+Spring contacts and copper pads,1 set,Pads on the robot; springs on the dock
+5 V 3 A buck converter,1,Logic and camera
+Logic-level P-channel MOSFET module,1,Switches the camera off when parked
+Inline fuse 5 A and main switch,1,Fit these first
+Passive buzzer,1,
+Printed AprilTags about 15 cm,4 or more,"One per wall, centred 20 cm above the floor"
+Pot 12 to 14 cm with waterproof liner and saucer,1,Keep pot plus wet soil under about 1.2 kg

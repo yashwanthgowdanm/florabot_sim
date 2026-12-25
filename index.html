@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FloraBot simulator</title>
+<meta name="claude:search" content="An interactive 3D simulator of FloraBot, a plant pot on wheels that drives itself to sunlight, water and its charger and shows how it feels on a small face. Choose the plant, room, person's routine, weather and sensor noise, then watch a day pass, water it, pat it or pick it up. Live charts of battery and soil, and the parts and logic behind the robot. A robot simulation, virtual pet and plant care demo.">
+<meta name="description" content="Watch a plant pot drive itself to sun, water and power. Change the plant, the home and the robot, and see what it does.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 15C9 15 6 10 6 4c6 0 10 4 10 11zm0 0c0-6 3-9 9-9 0 6-3 9-9 9z' fill='%2317603f'/%3E%3Cpath d='M8 16h16l-2 13H10z' fill='%23d9673f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>FloraBot</h1>
+  <p>A plant pot that drives itself to sun, water and power.</p>
+  <nav><a href="#how">How it works</a><a href="#build">Build one</a><a href="#paper">Paper to v2</a><a id="repo" hidden>Code</a></nav>
+</header>
+
+<main id="sim">
+  <div class="stage">
+    <canvas id="view" aria-label="3D view of the simulated room with the robot, the person and the furniture"></canvas>
+    <p id="nogl" hidden>This browser can't draw 3D here. The charts and controls below still run the full simulation.</p>
+    <div class="clock"><b id="time">07:00</b><span id="day">Day 1</span></div>
+    <div class="mood" aria-live="polite"><b id="mood">Content</b><span id="why">All needs met.</span></div>
+    <div class="views" role="group" aria-label="Camera"><button id="vRoom">Whole room</button><button id="vBot">Follow robot</button></div>
+  </div>
+
+  <div class="bar">
+    <button id="play" class="go">Pause</button>
+    <label>Speed <select id="speed"><option value="auto">Skip quiet time</option><option value="1">Real time</option><option value="10">10×</option><option value="60">60×</option><option value="600">600×</option><option value="3600">1 hour per second</option></select></label>
+    <button id="aWater">Water it</button><button id="aCall">Send person with water</button><button id="aPet">Pat it</button><button id="aLift">Pick it up</button>
+    <button id="reset">Restart</button>
+  </div>
+  <p class="hint">Drag to look around. Click the floor to send the person there, or click the robot to pat it.</p>
+
+  <aside class="panel" aria-label="Options">
+    <label class="wide">Try a scenario <select id="scene"></select></label>
+    <fieldset><legend>Plant</legend>
+      <label>Species <select id="species"></select></label>
+      <p id="traits"></p>
+      <div id="custom" hidden>
+        <label>Thirst rate <output></output><input type="range" id="ck" min="0.1" max="3" step="0.1"></label>
+        <label>Asks for water below <output></output><input type="range" id="ct" min="5" max="70" step="1"></label>
+        <label>Light wanted per day <output></output><input type="range" id="cd" min="0.5" max="10" step="0.5"></label>
+        <label>How expressive <output></output><input type="range" id="ce" min="0.2" max="2" step="0.1"></label>
+      </div>
+      <label>Soil drying speed <output></output><input type="range" id="dnom" min="5" max="60" step="5"></label>
+    </fieldset>
+    <fieldset><legend>Home</legend>
+      <label>Room <select id="room"><option value="living">Living room</option><option value="studio">Small studio</option><option value="arena">Paper arena, 10 × 10 m</option></select></label>
+      <label>Person <select id="routine"><option value="work">Works 9 to 5:30</option><option value="home">Home all day</option><option value="away">Away</option></select></label>
+      <label>Gets water from <select id="watering"><option value="both">Person first, then station</option><option value="person">Person only</option><option value="station">Water station only</option></select></label>
+      <label>How attentive they are <output></output><input type="range" id="attention" min="0" max="1" step="0.05"></label>
+      <label>Cloud <output></output><input type="range" id="cloud" min="0" max="1" step="0.05"></label>
+      <label>Room temperature <output></output><input type="range" id="tempC" min="12" max="36" step="1"></label>
+    </fieldset>
+    <fieldset><legend>Robot</legend>
+      <label>Brain <select id="brain"><option value="v2">Version 2</option><option value="paper">Original paper rules</option></select></label>
+      <label>Sensor noise <output></output><input type="range" id="noise" min="0" max="3" step="0.25"></label>
+      <label>Battery size <output></output><input type="range" id="battWh" min="5" max="50" step="1"></label>
+      <label class="tick"><input type="checkbox" id="quiet"> Stay quiet at night</label>
+    </fieldset>
+    <fieldset><legend>Show on the floor</legend>
+      <label class="tick"><input type="checkbox" id="sPath" checked> Planned route</label>
+      <label class="tick"><input type="checkbox" id="sGhost" checked> Where it thinks it is (pink ring)</label>
+      <label class="tick"><input type="checkbox" id="sHeat"> Where it has spent time</label>
+    </fieldset>
+    <div id="share"><button id="copyLink">Copy link to this setup</button><button id="csv">Download data</button></div>
+  </aside>
+
+  <section class="data" aria-label="Live data">
+    <div class="chart">
+      <h2>Battery and soil</h2>
+      <div id="chart" tabindex="0" aria-label="Battery and soil over the last three days. Use the left and right arrow keys to read values."></div>
+    </div>
+    <dl id="stats"></dl>
+    <div class="log"><h2>What happened</h2><ol id="log"></ol></div>
+  </section>
+</main>
+
+<section id="how" class="band">
+  <div>
+    <h2>The most urgent need wins</h2>
+    <p>Twice a second the robot walks down this list and acts on the first line that is true. The line it is on now is lit.</p>
+    <ol id="ladder"></ol>
+    <p>Each need has to be properly met before the robot lets go of it. It charges to 97%, not 21%, so it can't dither at a threshold.</p>
+  </div>
+</section>
+
+<section class="band deep">
+  <div>
+    <h2>Feelings are two numbers</h2>
+    <p>Unmet needs make it less happy and more alert. A pat or a drink lifts both. The face is drawn from those two numbers, and each species shows them more or less strongly. The dot is the robot right now.</p>
+    <div class="fig"><svg id="affect" viewBox="0 0 640 300" role="img" aria-label="Map of the robot's feelings, from unhappy to happy and from calm to alert"></svg></div>
+  </div>
+</section>
+
+<section id="paper" class="band">
+  <div>
+    <h2>What changed from the paper</h2>
+    <table class="stack"><thead><tr><th>Part</th><th>Paper</th><th>Version 2</th></tr></thead><tbody>
+      <tr><td>Light</td><td>Sensor listed, never used</td><td>Adds up light through the day and parks in the sun patch when behind</td></tr>
+      <tr><td>Night</td><td>Sleeps wherever it stands</td><td>Sleeps on the dock and starts each morning charged</td></tr>
+      <tr><td>Thirst</td><td>Waits for the threshold</td><td>Asks in the evening if the soil would run dry overnight</td></tr>
+      <tr><td>Position</td><td>Assumed perfect</td><td>Wheel sensors corrected by wall tags, with a recovery routine when lost</td></tr>
+      <tr><td>Obstacles</td><td>Drives in a straight line</td><td>Plans a route and stops for people</td></tr>
+      <tr><td>Emotion</td><td>Named, no equations</td><td>Valence and arousal, computed from needs</td></tr>
+      <tr><td>Safety</td><td>Not covered</td><td>Wheels off when lifted, at a ledge, or if the program hangs</td></tr>
+    </tbody></table>
+    <h3>Seven simulated days, working household</h3>
+    <div id="compare"></div>
+    <p>Each bar covers 15 runs: three rooms, five random seeds. Light is the average; battery is the lowest point in any run. Both brains get the same navigation, because the paper assumed perfect position. Version 2 leaves a thirsty Peace lily waiting a little longer (0.34 hours a day against 0.05) because it asks a person before it uses the water station.</p>
+  </div>
+</section>
+
+<section id="build" class="band clay">
+  <div>
+    <h2>Build the real one</h2>
+    <p>The firmware runs the same decision code as this page. It compiles for the ESP32-S3 but has not yet run on a physical robot, so budget time for calibration.</p>
+    <div class="fig"><svg id="cut" viewBox="0 0 900 470" role="img" aria-label="Cutaway drawing of the robot with its parts labelled"></svg></div>
+    <p>Pin map, parts list, assembly steps and calibration are in the project's <code>docs</code> and <code>hardware</code> folders.</p>
+  </div>
+</section>
+
+<footer><p>FloraBot is a project by Yashwanth Gowda. Plant and battery figures in the simulator are models to tune, not measurements.</p></footer>
+
+<script src="vendor/three.bundle.js"></script>
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/view3d.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

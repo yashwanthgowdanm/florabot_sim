@@ -1,99 +1,58 @@
-# 🌿 FloraBot: Autonomous Bio-Mimetic Plant Agent
+# FloraBot
 
-![MATLAB](https://img.shields.io/badge/MATLAB-R2023b-orange) ![Robotics](https://img.shields.io/badge/Field-Autonomous_Robotics-blue) ![Status](https://img.shields.io/badge/Status-Thesis_Complete-green)
+A plant pot on wheels that drives itself to sunlight, water and its charger, and shows how it feels on a small face.
 
-**FloraBot** is a simulation of an autonomous mobile robotic platform designed to turn passive houseplants into active, "pet-like" companions. By integrating biological data into a robotic control loop, the system gives plants the agency to communicate their needs (water, light) through movement and "emotions," solving the problem of plant neglect due to human alert fatigue.
+![FloraBot in the simulator](docs/preview.jpg)
 
----
+**Watch:** [demo video](video/florabot-demo.mp4) · **Try:** open `index.html`, or [online](https://yashwanthgowdanm.github.io/florabot_sim/) once GitHub Pages is on (below)
 
-## 🎥 Simulation Demos
+## Put it online
 
-### Scenario A: Low Maintenance (Snake Plant)
-*The robot remains stoic. It rarely seeks attention, prioritizing battery conservation.*
-[Insert GIF or Link to SnakePlant.mp4 here]
+1. In this repository, open **Settings → Pages**.
+2. Under *Build and deployment* pick **Deploy from a branch**, then `main` and `/ (root)`. Save.
+3. After a minute or two the simulator is at <https://yashwanthgowdanm.github.io/florabot_sim/>.
 
-### Scenario C: High Stress (Peace Lily)
-*The robot enters "Distress Mode" early due to high water consumption. Critically, it prioritizes **Self-Preservation (Charging)** over seeking water when the battery is low.*
-[Insert GIF or Link to PeaceLily.mp4 here]
+There is no build step and no server. `index.html` also works by double-clicking it on your own computer.
 
-*(Note: Full MP4 simulation runs are available in the `/results` folder.)*
+## What visitors can do
 
----
+- Pick a plant (five species, or their own), a room, a person's routine, the weather and the battery size
+- Turn up the sensor noise and watch the robot lose its place and recover
+- Switch between the original paper's rules and version 2
+- Water it, pat it, pick it up, or click the floor to send the person somewhere
+- Run ready-made scenarios, including the paper's A, B and C
+- Copy a link to their exact setup, and download the data as CSV
 
-## 🧠 System Architecture
+## What is in here
 
-The robot operates on a hierarchical **Finite State Machine (FSM)** governed by species-specific biological profiles. It does not run on a simple timer; instead, it simulates a **Metabolic Decay Model** based on the specific plant it is carrying.
+| Path | What it is |
+|---|---|
+| `index.html`, `style.css` | The simulator page |
+| `js/core.js` | The robot's brain: plant model, decisions, emotion, position filter, route planner |
+| `js/world.js` | The simulated home, person, sensors and robot body |
+| `js/view3d.js`, `js/ui.js` | 3D view, controls and charts |
+| `firmware/` | ESP32-S3 program (PlatformIO). `florabot_core.hpp` is the same brain in C++ |
+| `hardware/` | Parts list and pin map |
+| `docs/BUILD.md` | Assembly, wiring, calibration, first drive |
+| `docs/PAPER_REVIEW.md` | What was checked in the paper, what to correct, what changed |
+| `tests/` | `npm test`, and `npm run experiments` for the comparison table |
+| `tools/` | `make_map.js` copies a simulated room into the firmware; `film.py` makes the video |
 
-### 1. Adaptive Bio-Profiles
-The system changes its behavior based on the loaded biological profile:
-| Profile | Metabolism ($k$) | Thirst Threshold | Personality |
-| :--- | :---: | :---: | :--- |
-| **Snake Plant** | $0.5\times$ | 15% | Stoic, Lazy |
-| **Golden Pothos** | $1.0\times$ | 30% | Balanced |
-| **Peace Lily** | $1.8\times$ | 50% | Needy, Expressive |
+## Tests
 
-### 2. Mathematical Model
-**Biological Decay Algorithm:**
-Soil moisture $S(t)$ is not linear. It decays based on the species multiplier $k_{species}$ and stochastic environmental factors $\alpha_{env}$:
+`npm test` needs Node, and `g++` for part 2. It has no packages to install.
 
-$$S(t+1) = S(t) - \left( \frac{D_{nom}}{T_{cycle}} \cdot k_{species} \cdot \alpha_{env} \right)$$
+1. Rebuilds the paper's three 24-hour scenarios and checks the published figures.
+2. Feeds about 31,000 random cases to the JavaScript and C++ brains and compares the answers.
+3. Runs 135 homes for three simulated days each (405 days) and checks that no battery dies, no plant is abandoned and no robot stays stuck.
 
-**Priority Stack:**
-To prevent system failure (dead battery), the FSM enforces strict survival priorities:
-1.  🔴 **CRITICAL:** Battery < 20% (Seek Dock immediately)
-2.  🔵 **DISTRESS:** Soil < Threshold (Seek Water / Beg)
-3.  🌑 **DORMANT:** Night Cycle (Sleep/Conserve Energy)
-4.  🟢 **NOMINAL:** Play / Follow Human
+## Status
 
----
+The simulator and tests run. The firmware compiles and links for the ESP32-S3, but **has not yet run on a physical robot**. Expect to calibrate the soil probe, camera and motors.
 
-## 🚀 Getting Started
+Numbers marked as design defaults (light needs, power use, the extra species) are starting points, not measurements.
 
-### Prerequisites
-* MATLAB (R2018b or newer recommended)
-* No additional toolboxes required (Standard Library only)
+## Credits
 
-### Installation
-1.  Clone this repository:
-    ```bash
-    git clone [https://github.com/YourUsername/FloraBot.git](https://github.com/YourUsername/FloraBot.git)
-    ```
-2.  Open MATLAB and navigate to the repository folder.
-
-### Running the Simulation
-1.  Open `plant_bot_thesis_with_emotions.m`.
-2.  Run the script.
-3.  Select a profile from the command window:
-    ```text
-    === AUTONOMOUS PLANT BOT CONFIGURATION ===
-    [1] Snake Plant (Low Water)
-    [2] Golden Pothos (Medium Water)
-    [3] Peace Lily (High Water)
-    >> Enter Choice (1-3): 
-    ```
-4.  The simulation window will open.
-    * **Controls:** Press `W` on your keyboard to simulate "Watering" the plant.
-
----
-
-## 📊 Results Analysis
-
-The system was stress-tested across 72 virtual hours.
-
-### Key Finding: Conflict Resolution
-In the **Peace Lily** scenario (Graph below), the Green Line (Battery) recovers *before* the Blue Line (Soil). This proves the robot successfully ignored its "biological" urge to get water in order to save its own life (charge battery), validating the autonomous survival logic.
-
-![Peace Lily Analysis](results/peace_lily_results.png)
-
----
-
-## 🔮 Future Work
-* **Hardware:** Porting the FSM to an **ESP32** microcontroller.
-* **Chassis:** 3D printed omni-wheel base with a capacitive soil sensor.
-* **Vision:** Integration of `Pixy2` camera for human face tracking.
-
-## ✍️ Author
-**Yashwanth Gowda** Master of Applied Engineering (MAE) Thesis Project.
-
----
-*If you find this project interesting, please give it a ⭐!*
+FloraBot concept, original paper and MATLAB simulation: Yashwanth Gowda, Master of Applied Engineering thesis project. The [original version](https://github.com/yashwanthgowdanm/florabot_sim/tree/d9f92def0d71121616ed8e0c67c873664008463d) is in this repository's history. 3D drawing uses [three.js](https://threejs.org) (MIT, see `vendor/three.LICENSE`).
+No licence is set for the project itself yet. Add a `LICENSE` file if you want others to reuse it.

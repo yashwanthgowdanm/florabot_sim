@@ -1,0 +1,7 @@
+.pio/
+firmware/include/secrets.h
+node_modules/
+video/part*
+video/tmp*
+__pycache__/
+.DS_Store

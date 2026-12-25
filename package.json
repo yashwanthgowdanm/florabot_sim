@@ -1,0 +1,1 @@
+{"name":"florabot","version":"2.0.0","private":true,"description":"A plant pot that drives itself to sun, water and power","scripts":{"test":"node tests/run.js","experiments":"node tests/experiments.js"}}
